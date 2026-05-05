@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Monster Battle: English Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT & RESET
+   ============================================================ */
+:root {
+  --bg:       #0d1b2a;
+  --bg2:      #1b2d3e;
+  --card:     #1e3a5f;
+  --card2:    #243b55;
+  --accent:   #f7c948;
+  --accent2:  #ff6b35;
+  --green:    #2ecc71;
+  --red:      #e74c3c;
+  --blue:     #3498db;
+  --purple:   #9b59b6;
+  --white:    #f0f4ff;
+  --muted:    rgba(240,244,255,0.5);
+  --radius:   18px;
+  --shadow:   0 8px 32px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100%;overflow-x:hidden;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--white);
+  min-height:100vh;
+}
+
+/* ============================================================
+   BACKGROUND PARTICLES
+   ============================================================ */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+.screen{
+  display:none;
+  position:relative;
+  z-index:1;
+  min-height:100vh;
+  padding:16px;
+}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+
+/* ============================================================
+   START SCREEN
+   ============================================================ */
+#screen-start .start-card{
+  background:linear-gradient(135deg,var(--card) 0%,#0a1628 100%);
+  border-radius:28px;
+  padding:32px 24px;
+  width:100%;max-width:480px;
+  border:2px solid rgba(247,201,72,0.25);
+  box-shadow:0 0 60px rgba(247,201,72,0.08),var(--shadow);
+  animation:fadeUp .6s ease;
+}
+.game-logo{
+  text-align:center;
+  margin-bottom:24px;
+}
+.logo-monster{font-size:64px;display:block;animation:logoBob 2.5s ease-in-out infinite;}
+@keyframes logoBob{
+  0%,100%{transform:translateY(0) scale(1) rotate(-3deg);}
+  50%{transform:translateY(-12px) scale(1.05) rotate(3deg);}
+}
+.game-title{
+  font-family:'Boogaloo',cursive;
+  font-size:clamp(26px,6vw,40px);
+  color:var(--accent);
+  text-shadow:0 0 30px rgba(247,201,72,0.4),0 3px 0 rgba(0,0,0,0.5);
+  line-height:1.1;
+  margin-bottom:4px;
+}
+.game-subtitle{
+  font-size:13px;
+  color:var(--muted);
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+.form-label{
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  color:var(--accent);
+  text-transform:uppercase;
+  margin-bottom:6px;
+  display:block;
+}
+.hero-input{
+  width:100%;
+  background:rgba(255,255,255,0.07);
+  border:2px solid rgba(255,255,255,0.12);
+  border-radius:12px;
+  padding:12px 16px;
+  color:var(--white);
+  font-size:16px;
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  outline:none;
+  transition:.2s;
+  margin-bottom:20px;
+}
+.hero-input:focus{border-color:var(--accent);background:rgba(247,201,72,0.06);}
+
+/* Avatar grid */
+.avatar-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:20px;
+}
+.avatar-btn{
+  background:rgba(255,255,255,0.05);
+  border:2px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  padding:8px 4px;
+  cursor:pointer;
+  text-align:center;
+  transition:.2s;
+  color:var(--white);
+}
+.avatar-btn .av-icon{font-size:24px;display:block;margin-bottom:3px;}
+.avatar-btn .av-name{font-size:9px;font-weight:800;letter-spacing:.5px;}
+.avatar-btn:hover{border-color:var(--accent);background:rgba(247,201,72,0.08);transform:translateY(-2px);}
+.avatar-btn.selected{border-color:var(--accent);background:rgba(247,201,72,0.15);box-shadow:0 0 12px rgba(247,201,72,0.3);}
+
+/* Difficulty */
+.diff-row{display:flex;gap:8px;margin-bottom:24px;}
+.diff-btn{
+  flex:1;
+  background:rgba(255,255,255,0.05);
+  border:2px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  padding:10px 6px;
+  cursor:pointer;
+  text-align:center;
+  transition:.2s;
+  color:var(--white);
+}
+.diff-btn .diff-icon{font-size:20px;display:block;margin-bottom:3px;}
+.diff-btn .diff-name{font-size:11px;font-weight:800;}
+.diff-btn:hover{transform:translateY(-2px);}
+.diff-btn[data-diff="easy"].selected{border-color:var(--green);background:rgba(46,204,113,.12);box-shadow:0 0 14px rgba(46,204,113,.25);}
+.diff-btn[data-diff="hero"].selected{border-color:var(--blue);background:rgba(52,152,219,.12);box-shadow:0 0 14px rgba(52,152,219,.25);}
+.diff-btn[data-diff="legend"].selected{border-color:var(--red);background:rgba(231,76,60,.12);box-shadow:0 0 14px rgba(231,76,60,.25);}
+
+.btn-start-game{
+  width:100%;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  color:#1a0a00;
+  border:none;
+  border-radius:50px;
+  padding:16px;
+  font-size:20px;
+  font-family:'Boogaloo',cursive;
+  letter-spacing:1px;
+  cursor:pointer;
+  box-shadow:0 6px 24px rgba(247,201,72,0.35);
+  transition:.2s;
+}
+.btn-start-game:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(247,201,72,0.5);}
+.btn-start-game:active{transform:translateY(0);}
+
+/* ============================================================
+   STAGE TRANSITION SCREEN
+   ============================================================ */
+#screen-transition{
+  background:rgba(0,0,0,0.85);
+  position:fixed!important;
+  inset:0;
+  z-index:100;
+  text-align:center;
+}
+.stage-announce{
+  animation:stagePop .6s ease;
+}
+@keyframes stagePop{
+  0%{opacity:0;transform:scale(.5);}
+  60%{transform:scale(1.1);}
+  100%{opacity:1;transform:scale(1);}
+}
+.stage-num{
+  font-family:'Boogaloo',cursive;
+  font-size:80px;
+  color:var(--accent);
+  text-shadow:0 0 40px rgba(247,201,72,0.8);
+  display:block;
+  line-height:1;
+}
+.stage-name{
+  font-family:'Boogaloo',cursive;
+  font-size:32px;
+  color:var(--white);
+  margin-bottom:8px;
+}
+.stage-desc{font-size:15px;color:var(--muted);}
+
+/* ============================================================
+   GAME SCREEN
+   ============================================================ */
+#screen-game{
+  padding:12px;
+  justify-content:flex-start;
+  max-width:560px;
+  margin:0 auto;
+}
+
+/* HUD */
+.hud{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+  gap:8px;
+}
+.hud-hero{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:1;
+}
+.hud-avatar{
+  font-size:28px;
+  background:rgba(255,255,255,0.06);
+  border-radius:12px;
+  width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid rgba(247,201,72,0.3);
+  flex-shrink:0;
+}
+.hud-name{font-size:12px;font-weight:800;color:var(--accent);}
+.xp-bar-wrap{height:6px;background:rgba(255,255,255,0.1);border-radius:10px;margin-top:3px;overflow:hidden;}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:10px;transition:width .5s ease;}
+.hud-coins{
+  background:rgba(247,201,72,0.12);
+  border:1px solid rgba(247,201,72,0.3);
+  border-radius:20px;
+  padding:5px 10px;
+  font-family:'Boogaloo',cursive;
+  font-size:16px;
+  color:var(--accent);
+  white-space:nowrap;
+}
+.lives-row{display:flex;gap:3px;font-size:22px;}
+.life{transition:.3s;}
+.life.lost{filter:grayscale(1) opacity(.25);transform:scale(.8);}
+
+/* Stage badge */
+.stage-badge{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+  background:rgba(255,255,255,0.04);
+  border-radius:12px;
+  padding:7px 12px;
+  border:1px solid rgba(255,255,255,0.07);
+}
+.stage-label{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  flex:1;
+}
+.stage-label.vocab{color:#f9a825;}
+.stage-label.comp{color:#42a5f5;}
+.stage-label.sup{color:#ab47bc;}
+.stage-label.boss{color:#ef5350;}
+.progress-text{font-size:11px;color:var(--muted);}
+.prog-wrap{height:5px;background:rgba(255,255,255,0.08);border-radius:10px;margin-top:4px;overflow:hidden;width:100%;}
+.prog-fill{height:100%;border-radius:10px;transition:width .5s ease;}
+.prog-fill.vocab{background:linear-gradient(90deg,#f9a825,#ffd54f);}
+.prog-fill.comp{background:linear-gradient(90deg,#1976d2,#42a5f5);}
+.prog-fill.sup{background:linear-gradient(90deg,#7b1fa2,#ab47bc);}
+.prog-fill.boss{background:linear-gradient(90deg,#b71c1c,#ef5350);}
+
+/* Combo streak */
+.combo-badge{
+  display:none;
+  background:linear-gradient(135deg,#ff6b35,#f7c948);
+  color:#1a0500;
+  border-radius:20px;
+  padding:4px 12px;
+  font-family:'Boogaloo',cursive;
+  font-size:14px;
+  font-weight:700;
+  animation:comboPop .3s ease;
+}
+.combo-badge.show{display:inline-block;}
+@keyframes comboPop{
+  0%{transform:scale(.5);}
+  60%{transform:scale(1.2);}
+  100%{transform:scale(1);}
+}
+
+/* Monster arena */
+.arena{
+  width:100%;
+  background:linear-gradient(180deg,var(--card) 0%,var(--bg2) 100%);
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.07);
+  padding:16px;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+  min-height:180px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.arena::before{
+  content:'';
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:40px;
+  background:rgba(0,0,0,0.2);
+  border-radius:0 0 18px 18px;
+}
+.monster-svg-wrap{
+  font-size:96px;
+  line-height:1;
+  animation:monsterIdle 2s ease-in-out infinite;
+  position:relative;
+  z-index:1;
+  cursor:default;
+  user-select:none;
+}
+@keyframes monsterIdle{
+  0%,100%{transform:translateY(0) scale(1);}
+  50%{transform:translateY(-8px) scale(1.03);}
+}
+.monster-name{
+  font-family:'Boogaloo',cursive;
+  font-size:18px;
+  color:var(--accent);
+  margin-top:6px;
+  position:relative;z-index:1;
+}
+/* Monster HP bar */
+.monster-hp-wrap{
+  width:90%;
+  height:10px;
+  background:rgba(0,0,0,0.3);
+  border-radius:10px;
+  overflow:hidden;
+  margin:6px 0;
+  position:relative;z-index:1;
+}
+.monster-hp-fill{
+  height:100%;
+  background:linear-gradient(90deg,#27ae60,#2ecc71);
+  border-radius:10px;
+  transition:width .6s ease;
+}
+.monster-hp-text{font-size:11px;color:var(--muted);position:relative;z-index:1;}
+
+/* Attack flash */
+.arena.hit-player{animation:shakeArena .4s ease;}
+.arena.hit-monster{animation:flashGreen .4s ease;}
+@keyframes shakeArena{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  60%{transform:translateX(8px);}
+}
+@keyframes flashGreen{
+  0%,100%{border-color:rgba(255,255,255,0.07);}
+  50%{border-color:var(--green);box-shadow:0 0 20px rgba(46,204,113,0.4);}
+}
+
+/* Floating damage text */
+.dmg-float{
+  position:absolute;
+  font-family:'Boogaloo',cursive;
+  font-size:28px;
+  font-weight:700;
+  pointer-events:none;
+  animation:floatDmg .9s ease forwards;
+  z-index:10;
+}
+@keyframes floatDmg{
+  0%{opacity:1;transform:translateY(0) scale(1);}
+  100%{opacity:0;transform:translateY(-60px) scale(1.4);}
+}
+
+/* Question card */
+.q-card{
+  width:100%;
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.08);
+  padding:18px 16px;
+  margin-bottom:12px;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(16px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.q-text{
+  font-size:clamp(15px,4vw,19px);
+  font-weight:800;
+  color:var(--white);
+  line-height:1.4;
+  margin-bottom:6px;
+}
+.q-hint{font-size:12px;color:var(--muted);font-style:italic;}
+
+/* Vocab clickable parts */
+.vocab-monster-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.vocab-parts-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  width:100%;
+}
+.part-btn{
+  background:rgba(255,255,255,0.06);
+  border:2px solid rgba(255,255,255,0.12);
+  border-radius:12px;
+  padding:10px 6px;
+  cursor:pointer;
+  text-align:center;
+  transition:.18s;
+  color:var(--white);
+  font-size:13px;
+  font-weight:800;
+  font-family:'Nunito',sans-serif;
+}
+.part-btn:hover:not(:disabled){
+  background:rgba(255,255,255,0.12);
+  border-color:var(--accent);
+  transform:translateY(-2px);
+}
+.part-btn.correct-part{
+  background:rgba(46,204,113,0.2);
+  border-color:var(--green);
+  color:var(--green);
+  animation:pulse .3s ease;
+}
+.part-btn.wrong-part{
+  background:rgba(231,76,60,0.2);
+  border-color:var(--red);
+  color:var(--red);
+  animation:shake .4s ease;
+}
+
+/* Options grid */
+.opts-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  width:100%;
+}
+.opt-btn{
+  background:rgba(255,255,255,0.06);
+  border:2px solid rgba(255,255,255,0.12);
+  border-radius:14px;
+  padding:13px 8px;
+  cursor:pointer;
+  text-align:center;
+  color:var(--white);
+  font-size:14px;
+  font-weight:800;
+  font-family:'Nunito',sans-serif;
+  transition:.18s;
+  line-height:1.3;
+}
+.opt-btn:hover:not(:disabled){
+  background:rgba(255,255,255,0.11);
+  border-color:rgba(255,255,255,0.3);
+  transform:translateY(-2px);
+}
+.opt-btn.correct{
+  background:rgba(46,204,113,0.2);
+  border-color:var(--green);
+  color:var(--green);
+  animation:pulse .3s ease;
+}
+.opt-btn.wrong{
+  background:rgba(231,76,60,0.2);
+  border-color:var(--red);
+  color:var(--red);
+  animation:shake .4s ease;
+}
+.opt-btn:disabled{cursor:default;}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.05);}
+  100%{transform:scale(1);}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(-6px);}
+  75%{transform:translateX(6px);}
+}
+
+/* Feedback */
+.feedback{
+  width:100%;
+  border-radius:14px;
+  padding:12px 16px;
+  font-weight:800;
+  font-size:15px;
+  display:none;
+  margin-bottom:10px;
+  animation:fadeUp .25s ease;
+}
+.feedback.show{display:block;}
+.feedback.ok{background:rgba(46,204,113,.12);border:1px solid var(--green);color:#2ecc71;}
+.feedback.fail{background:rgba(231,76,60,.12);border:1px solid var(--red);color:#ff6b6b;}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.btn-next{
+  width:100%;
+  background:linear-gradient(135deg,#2980b9,#3498db);
+  color:white;
+  border:none;
+  border-radius:50px;
+  padding:13px;
+  font-size:17px;
+  font-family:'Boogaloo',cursive;
+  cursor:pointer;
+  display:none;
+  transition:.2s;
+  letter-spacing:.5px;
+}
+.btn-next.show{display:block;}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(52,152,219,.4);}
+
+/* Boss HP special */
+.boss-hp-wrap{
+  width:100%;
+  height:14px;
+  background:rgba(0,0,0,0.4);
+  border-radius:10px;
+  overflow:hidden;
+  margin:6px 0;
+  border:1px solid rgba(231,76,60,0.4);
+}
+.boss-hp-fill{
+  height:100%;
+  background:linear-gradient(90deg,#b71c1c,#ef5350,#ff8a80);
+  border-radius:10px;
+  transition:width .6s ease;
+  position:relative;
+}
+.boss-hp-fill::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.15) 50%,transparent 100%);
+  animation:hpShine 2s linear infinite;
+}
+@keyframes hpShine{
+  from{transform:translateX(-100%);}
+  to{transform:translateX(100%);}
+}
+
+/* Hydra heads */
+.hydra-heads{
+  display:flex;
+  gap:6px;
+  justify-content:center;
+  margin-bottom:4px;
+}
+.hydra-head{
+  font-size:32px;
+  transition:.4s;
+  filter:drop-shadow(0 0 8px rgba(231,76,60,0.6));
+}
+.hydra-head.dead{
+  filter:grayscale(1) opacity(.3);
+  transform:scale(.7) rotate(90deg);
+}
+
+/* ============================================================
+   VICTORY / RESULT SCREEN
+   ============================================================ */
+#screen-result{
+  text-align:center;
+  padding:20px;
+}
+.certificate{
+  background:linear-gradient(135deg,#1a2a1a,#0d2010);
+  border:3px solid var(--accent);
+  border-radius:24px;
+  padding:32px 24px;
+  max-width:440px;
+  width:100%;
+  box-shadow:0 0 60px rgba(247,201,72,0.2),var(--shadow);
+  animation:fadeUp .6s ease;
+  position:relative;
+  overflow:hidden;
+}
+.certificate::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 10% 10%,rgba(247,201,72,0.05) 0%,transparent 50%),
+    radial-gradient(circle at 90% 90%,rgba(255,107,53,0.05) 0%,transparent 50%);
+  pointer-events:none;
+}
+.cert-trophy{font-size:72px;display:block;animation:trophySpin 1s ease;}
+@keyframes trophySpin{
+  0%{transform:rotate(-20deg) scale(0);}
+  60%{transform:rotate(10deg) scale(1.2);}
+  100%{transform:rotate(0) scale(1);}
+}
+.cert-title{
+  font-family:'Boogaloo',cursive;
+  font-size:28px;
+  color:var(--accent);
+  text-shadow:0 0 20px rgba(247,201,72,0.4);
+  margin:8px 0 4px;
+}
+.cert-name{
+  font-family:'Boogaloo',cursive;
+  font-size:36px;
+  color:#fff;
+  margin-bottom:12px;
+}
+.cert-subtitle{font-size:14px;color:var(--muted);margin-bottom:24px;}
+.cert-stats{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  margin-bottom:24px;
+  flex-wrap:wrap;
+}
+.cert-stat{
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:14px;
+  padding:12px 16px;
+  min-width:90px;
+}
+.cert-stat-num{
+  font-family:'Boogaloo',cursive;
+  font-size:28px;
+  color:var(--accent);
+  display:block;
+  line-height:1;
+}
+.cert-stat-label{font-size:11px;color:var(--muted);margin-top:2px;}
+.btn-replay{
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  color:#1a0500;
+  border:none;
+  border-radius:50px;
+  padding:14px 40px;
+  font-size:18px;
+  font-family:'Boogaloo',cursive;
+  cursor:pointer;
+  transition:.2s;
+  letter-spacing:.5px;
+}
+.btn-replay:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(247,201,72,0.4);}
+
+/* Defeat screen */
+.defeat-card{
+  background:linear-gradient(135deg,#1a0505,#2d0a0a);
+  border:2px solid var(--red);
+  border-radius:24px;
+  padding:32px 24px;
+  max-width:440px;
+  width:100%;
+  text-align:center;
+  animation:fadeUp .5s ease;
+}
+.defeat-title{
+  font-family:'Boogaloo',cursive;
+  font-size:32px;
+  color:var(--red);
+  margin:12px 0 8px;
+}
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+.confetti-piece{
+  position:fixed;
+  width:10px;height:10px;
+  top:-20px;
+  border-radius:2px;
+  pointer-events:none;
+  animation:confettiFall linear forwards;
+  z-index:999;
+}
+@keyframes confettiFall{
+  to{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+
+/* Misc utilities */
+.divider{height:1px;background:rgba(255,255,255,0.06);margin:16px 0;}
+.mt8{margin-top:8px;}
+.flex-center{display:flex;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- ==================== START SCREEN ==================== -->
+<div class="screen active" id="screen-start">
+  <div class="start-card">
+    <div class="game-logo">
+      <span class="logo-monster">🐉</span>
+      <div class="game-title">Monster Battle</div>
+      <div class="game-title" style="font-size:clamp(18px,4vw,26px);color:var(--white);margin-top:-4px;">English Quest</div>
+      <div class="game-subtitle">Learn English · Defeat Monsters</div>
+    </div>
+
+    <label class="form-label">Your Hero Name</label>
+    <input class="hero-input" id="hero-name-input" type="text" placeholder="Enter your name..." maxlength="16" autocomplete="off">
+
+    <label class="form-label">Choose Your Avatar</label>
+    <div class="avatar-grid" id="avatar-grid">
+      <div class="avatar-btn selected" data-av="0" onclick="selectAvatar(0)">
+        <span class="av-icon">⚔️</span><span class="av-name">Knight</span>
+      </div>
+      <div class="avatar-btn" data-av="1" onclick="selectAvatar(1)">
+        <span class="av-icon">🧙</span><span class="av-name">Wizard</span>
+      </div>
+      <div class="avatar-btn" data-av="2" onclick="selectAvatar(2)">
+        <span class="av-icon">🐲</span><span class="av-name">Dragon Rider</span>
+      </div>
+      <div class="avatar-btn" data-av="3" onclick="selectAvatar(3)">
+        <span class="av-icon">🏹</span><span class="av-name">Archer</span>
+      </div>
+      <div class="avatar-btn" data-av="4" onclick="selectAvatar(4)">
+        <span class="av-icon">🛡️</span><span class="av-name">Paladin</span>
+      </div>
+      <div class="avatar-btn" data-av="5" onclick="selectAvatar(5)">
+        <span class="av-icon">🔥</span><span class="av-name">Fire Mage</span>
+      </div>
+      <div class="avatar-btn" data-av="6" onclick="selectAvatar(6)">
+        <span class="av-icon">❄️</span><span class="av-name">Ice Sorcerer</span>
+      </div>
+      <div class="avatar-btn" data-av="7" onclick="selectAvatar(7)">
+        <span class="av-icon">⚡</span><span class="av-name">Thunder Warrior</span>
+      </div>
+    </div>
+
+    <label class="form-label">Difficulty</label>
+    <div class="diff-row">
+      <div class="diff-btn selected" data-diff="easy" onclick="selectDiff('easy')">
+        <span class="diff-icon">🌟</span><span class="diff-name">Easy</span>
+      </div>
+      <div class="diff-btn" data-diff="hero" onclick="selectDiff('hero')">
+        <span class="diff-icon">⚔️</span><span class="diff-name">Hero</span>
+      </div>
+      <div class="diff-btn" data-diff="legend" onclick="selectDiff('legend')">
+        <span class="diff-icon">💀</span><span class="diff-name">Legend</span>
+      </div>
+    </div>
+
+    <button class="btn-start-game" onclick="startGame()">⚔️ START QUEST!</button>
+  </div>
+</div>
+
+<!-- ==================== TRANSITION SCREEN ==================== -->
+<div class="screen" id="screen-transition" style="display:none;">
+  <div class="stage-announce" id="stage-announce">
+    <span class="stage-num" id="trans-num">1</span>
+    <div style="font-size:40px;margin:4px 0;" id="trans-icon">📖</div>
+    <div class="stage-name" id="trans-name">Vocabulary</div>
+    <div class="stage-desc" id="trans-desc">Learn the parts of mythical beasts!</div>
+  </div>
+</div>
+
+<!-- ==================== GAME SCREEN ==================== -->
+<div class="screen" id="screen-game" style="display:none; width:100%; max-width:560px; margin:0 auto;">
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-hero">
+      <div class="hud-avatar" id="hud-avatar">⚔️</div>
+      <div>
+        <div class="hud-name" id="hud-name">Hero</div>
+        <div class="xp-bar-wrap" style="width:90px;">
+          <div class="xp-bar-fill" id="xp-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud-coins" id="coins-display">🪙 0</div>
+    <div class="lives-row" id="lives-row"></div>
+  </div>
+
+  <!-- Stage badge -->
+  <div class="stage-badge">
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="stage-label vocab" id="stage-label">VOCABULARY</span>
+        <span class="combo-badge" id="combo-badge">🔥 x2</span>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-fill vocab" id="prog-fill"></div>
+      </div>
+    </div>
+    <div class="progress-text" id="prog-text">0/10</div>
+  </div>
+
+  <!-- Monster arena -->
+  <div class="arena" id="arena">
+    <!-- Hydra heads (hidden until boss) -->
+    <div class="hydra-heads" id="hydra-heads" style="display:none;">
+      <span class="hydra-head" id="hh0">🐍</span>
+      <span class="hydra-head" id="hh1">🐍</span>
+      <span class="hydra-head" id="hh2">🐍</span>
+    </div>
+    <div class="monster-svg-wrap" id="monster-emoji">🐉</div>
+    <div class="monster-name" id="monster-name">Dragon</div>
+    <div class="monster-hp-wrap" id="monster-hp-wrap">
+      <div class="monster-hp-fill" id="monster-hp-fill" style="width:100%"></div>
+    </div>
+    <div class="monster-hp-text" id="monster-hp-text">HP: 10/10</div>
+  </div>
+
+  <!-- Question card -->
+  <div class="q-card" id="q-card">
+    <div class="q-text" id="q-text">Loading...</div>
+    <div class="q-hint" id="q-hint"></div>
+  </div>
+
+  <!-- Answer area -->
+  <div id="answer-area"></div>
+
+  <!-- Feedback -->
+  <div class="feedback" id="feedback"></div>
+
+  <!-- Next button -->
+  <button class="btn-next" id="btn-next" onclick="nextQuestion()">Continue →</button>
+</div>
+
+<!-- ==================== RESULT SCREEN ==================== -->
+<div class="screen" id="screen-result" style="display:none;">
+  <div id="result-inner"></div>
+</div>
+
+<script>
+/* ============================================================
+   BACKGROUND PARTICLES
+   ============================================================ */
+(function(){
+  const c = document.getElementById('bg-canvas');
+  const ctx = c.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize();
+  window.addEventListener('resize',resize);
+  for(let i=0;i<60;i++){
+    particles.push({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*2+.5,
+      vx:(Math.random()-.5)*.3,
+      vy:(Math.random()-.5)*.3,
+      a:Math.random()*.7+.1
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(247,201,72,${p.a})`;
+      ctx.fill();
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ============================================================
+   AUDIO (Web Audio API)
+   ============================================================ */
+let audioCtx;
+function getAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq,type,duration,gain=0.3){
+  try{
+    const ctx=getAudio();
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(gain,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+duration);
+    o.start(); o.stop(ctx.currentTime+duration);
+  }catch(e){}
+}
+function sfxCorrect(){
+  playTone(523,'sine',.1);
+  setTimeout(()=>playTone(659,'sine',.1),80);
+  setTimeout(()=>playTone(784,'sine',.2),160);
+}
+function sfxWrong(){
+  playTone(200,'sawtooth',.15,0.2);
+  setTimeout(()=>playTone(150,'sawtooth',.2,0.2),120);
+}
+function sfxVictory(){
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',.25),i*120));
+}
+function sfxLevelUp(){
+  [392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,'triangle',.18),i*90));
+}
+
+/* ============================================================
+   GAME DATA
+   ============================================================ */
+const AVATARS=['⚔️','🧙','🐲','🏹','🛡️','🔥','❄️','⚡'];
+
+const MONSTERS=[
+  {name:'Dragon',      emoji:'🐉', hp:4, color:'#ef5350'},
+  {name:'Griffin',     emoji:'🦅', hp:4, color:'#ab47bc'},
+  {name:'Unicorn',     emoji:'🦄', hp:4, color:'#42a5f5'},
+  {name:'Phoenix',     emoji:'🦚', hp:4, color:'#ffa726'},
+  {name:'Manticore',   emoji:'🦁', hp:4, color:'#8d6e63'},
+  {name:'Hydra Boss',  emoji:'🐲', hp:6, color:'#ef5350', isBoss:true},
+];
+
+const QUESTIONS_VOCAB = [
+  {
+    q:'The dragon uses these to FLY through the sky. What are they?',
+    hint:'Birds have them too! 🦅',
+    parts:['Wing','Horn','Tail','Back'],
+    answer:'Wing'
+  },
+  {
+    q:'This SHARP POINTY thing grows on the dragon\'s head. What is it?',
+    hint:'Unicorns are famous for theirs! 🦄',
+    parts:['Wing','Neck','Horn','Scales'],
+    answer:'Horn'
+  },
+  {
+    q:'The upper part of the dragon\'s body, from neck to tail. What is it?',
+    hint:'You carry a backpack on yours! 🎒',
+    parts:['Neck','Back','Tail','Feathers'],
+    answer:'Back'
+  },
+  {
+    q:'The dragon\'s skin is covered with these HARD SHINY pieces. What are they?',
+    hint:'Fish have them too! 🐟',
+    parts:['Feathers','Scales','Wings','Tongue'],
+    answer:'Scales'
+  },
+  {
+    q:'This connects the dragon\'s HEAD to its BODY. What is it?',
+    hint:'Giraffes have a very long one! 🦒',
+    parts:['Back','Neck','Horn','Tail'],
+    answer:'Neck'
+  },
+  {
+    q:'The dragon swings this long part at the END of its body. What is it?',
+    hint:'Dogs wag it when they\'re happy! 🐕',
+    parts:['Wing','Back','Tail','Feathers'],
+    answer:'Tail'
+  },
+  {
+    q:'These are SOFT and LIGHT. Birds are covered in them. What are they?',
+    hint:'You find them in pillows! 🪶',
+    parts:['Scales','Tongue','Feathers','Horn'],
+    answer:'Feathers'
+  },
+  {
+    q:'The dragon sticks THIS out of its mouth to scare you! What is it?',
+    hint:'You use it to taste food! 😛',
+    parts:['Tail','Tongue','Wing','Scales'],
+    answer:'Tongue'
+  },
+  {
+    q:'A phoenix has colorful ___ that help it fly.',
+    hint:'Think of a bird\'s most beautiful feature! 🦚',
+    parts:['Scales','Horns','Feathers','Tail'],
+    answer:'Feathers'
+  },
+  {
+    q:'A sea serpent has ___ all over its long body instead of fur.',
+    hint:'They can be green and shiny! 🐍',
+    parts:['Feathers','Wings','Scales','Neck'],
+    answer:'Scales'
+  },
+];
+
+const QUESTIONS_COMP = [
+  {
+    q:'A dragon is ___ than a unicorn.',
+    hint:'Think about their size and strength! 💪',
+    opts:['bigger','more big','biggest','biger'],
+    answer:'bigger',
+    mascot1:'🐉',mascot2:'🦄'
+  },
+  {
+    q:'The griffin is ___ than the phoenix.',
+    hint:'A griffin has claws AND wings! 🦅',
+    opts:['more scary','scarier','scariest','scaryer'],
+    answer:'scarier',
+    mascot1:'🦅',mascot2:'🦚'
+  },
+  {
+    q:'A hydra\'s neck is ___ than a unicorn\'s neck.',
+    hint:'Hydras have many long necks!',
+    opts:['longer','more long','longest','longer than'],
+    answer:'longer',
+    mascot1:'🐲',mascot2:'🦄'
+  },
+  {
+    q:'The unicorn is ___ than the dragon.',
+    hint:'A unicorn is graceful and slim! ✨',
+    opts:['small','more smaller','smaller','smallest'],
+    answer:'smaller',
+    mascot1:'🦄',mascot2:'🐉'
+  },
+  {
+    q:'The manticore is ___ than the phoenix.',
+    hint:'A manticore has a lion\'s body AND scorpion tail! 🦁',
+    opts:['stronger','more stronger','strongerer','strongest'],
+    answer:'stronger',
+    mascot1:'🦁',mascot2:'🦚'
+  },
+  {
+    q:'The phoenix is ___ than the dragon.',
+    hint:'A phoenix can vanish in a flash of light! ⚡',
+    opts:['fastest','more fast','faster','fastier'],
+    answer:'faster',
+    mascot1:'🦚',mascot2:'🐉'
+  },
+  {
+    q:'The dragon\'s tail is ___ than the unicorn\'s tail.',
+    hint:'Dragons have huge long tails!',
+    opts:['longers','longer','more long','longest'],
+    answer:'longer',
+    mascot1:'🐉',mascot2:'🦄'
+  },
+  {
+    q:'The hydra is ___ than the griffin.',
+    hint:'Hydras are giant ancient serpents! 🐍',
+    opts:['more big','bigger','biggest','biger'],
+    answer:'bigger',
+    mascot1:'🐲',mascot2:'🦅'
+  },
+  {
+    q:'The unicorn\'s horn is ___ than the dragon\'s horn.',
+    hint:'Unicorns have one long elegant horn! 🦄',
+    opts:['sharp','sharper','more sharper','sharpest'],
+    answer:'sharper',
+    mascot1:'🦄',mascot2:'🐉'
+  },
+  {
+    q:'The phoenix is ___ than the manticore.',
+    hint:'Phoenix light up the night sky! 🔥',
+    opts:['brightest','brighter','more bright','brightier'],
+    answer:'brighter',
+    mascot1:'🦚',mascot2:'🦁'
+  },
+];
+
+const QUESTIONS_SUP = [
+  {
+    q:'Which beast is THE BIGGEST of all?',
+    hint:'Think about the largest mythical creature! 🌊',
+    opts:['🦄 Unicorn','🐲 Hydra','🦚 Phoenix','🦅 Griffin'],
+    answer:'🐲 Hydra',
+    explain:'The Hydra is THE BIGGEST — it has three heads!'
+  },
+  {
+    q:'Which beast is THE FASTEST?',
+    hint:'This creature is reborn from fire! 🔥',
+    opts:['🐉 Dragon','🦁 Manticore','🦚 Phoenix','🦄 Unicorn'],
+    answer:'🦚 Phoenix',
+    explain:'The Phoenix is THE FASTEST — it moves like lightning!'
+  },
+  {
+    q:'Which beast is THE SCARIEST?',
+    hint:'Three heads make it extra terrifying! 😱',
+    opts:['🦅 Griffin','🦄 Unicorn','🐲 Hydra','🦚 Phoenix'],
+    answer:'🐲 Hydra',
+    explain:'The Hydra is THE SCARIEST — three serpent heads!'
+  },
+  {
+    q:'Which beast has THE LONGEST tail?',
+    hint:'This giant serpent beast is famous for its tails!',
+    opts:['🦄 Unicorn','🦚 Phoenix','🐲 Hydra','🦅 Griffin'],
+    answer:'🐲 Hydra',
+    explain:'The Hydra has THE LONGEST tail — it coils for miles!'
+  },
+  {
+    q:'Which beast is THE STRONGEST?',
+    hint:'Fire + claws + wings = super strength! 🐉',
+    opts:['🦄 Unicorn','🐉 Dragon','🦚 Phoenix','🦅 Griffin'],
+    answer:'🐉 Dragon',
+    explain:'The Dragon is THE STRONGEST — nothing can beat it!'
+  },
+  {
+    q:'Which beast is THE SMALLEST?',
+    hint:'This elegant creature is slim and graceful! ✨',
+    opts:['🐉 Dragon','🐲 Hydra','🦄 Unicorn','🦁 Manticore'],
+    answer:'🦄 Unicorn',
+    explain:'The Unicorn is THE SMALLEST — dainty and elegant!'
+  },
+  {
+    q:'Which beast has THE SHARPEST horn?',
+    hint:'Only one beast is famous for its single magic horn! 🦄',
+    opts:['🐉 Dragon','🦄 Unicorn','🦅 Griffin','🦁 Manticore'],
+    answer:'🦄 Unicorn',
+    explain:'The Unicorn has THE SHARPEST horn — pure magic!'
+  },
+  {
+    q:'Which beast has THE MOST feathers?',
+    hint:'This creature is basically a giant magical bird! 🦚',
+    opts:['🐉 Dragon','🐲 Hydra','🦄 Unicorn','🦚 Phoenix'],
+    answer:'🦚 Phoenix',
+    explain:'The Phoenix has THE MOST feathers — golden and magical!'
+  },
+  {
+    q:'Which beast is THE BRIGHTEST?',
+    hint:'This beast glows with fire and light! 🔥',
+    opts:['🦄 Unicorn','🦅 Griffin','🦚 Phoenix','🦁 Manticore'],
+    answer:'🦚 Phoenix',
+    explain:'The Phoenix is THE BRIGHTEST — it glows like the sun!'
+  },
+  {
+    q:'Which beast has THE LONGEST neck?',
+    hint:'This one has THREE necks, one for each head! 🐍',
+    opts:['🦄 Unicorn','🐉 Dragon','🦅 Griffin','🐲 Hydra'],
+    answer:'🐲 Hydra',
+    explain:'The Hydra has THE LONGEST neck (times three)!'
+  },
+];
+
+const QUESTIONS_BOSS = [
+  {
+    type:'vocab',
+    q:'The Hydra\'s body is covered in these hard pieces. What are they?',
+    hint:'Fish and snakes have them too! 🐍',
+    opts:['Feathers','Scales','Wings','Horn'],
+    answer:'Scales'
+  },
+  {
+    type:'comp',
+    q:'The Hydra is ___ than the Dragon.',
+    hint:'More heads = more scary!',
+    opts:['scarier','more scary','scariest','scary'],
+    answer:'scarier'
+  },
+  {
+    type:'sup',
+    q:'The Hydra is the ___ beast of all.',
+    hint:'Nothing is as frightening!',
+    opts:['more scary','scarier','scariest','most scariest'],
+    answer:'scariest'
+  },
+  {
+    type:'vocab',
+    q:'Each of the Hydra\'s heads has one of these to taste and bite!',
+    hint:'Snakes flick theirs! 🐍',
+    opts:['Horn','Wing','Tongue','Tail'],
+    answer:'Tongue'
+  },
+  {
+    type:'comp',
+    q:'The Hydra\'s neck is ___ than the unicorn\'s.',
+    hint:'Hydra necks are super long!',
+    opts:['longest','longer','more long','longier'],
+    answer:'longer'
+  },
+  {
+    type:'sup',
+    q:'The Hydra is the ___ creature in the world!',
+    hint:'Nothing is bigger!',
+    opts:['bigger','most big','biggest','more bigger'],
+    answer:'biggest'
+  },
+];
+
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+let STATE = {
+  heroName:'',
+  avatarIdx:0,
+  diff:'easy',
+  stage:1, // 1=vocab, 2=comp, 3=sup, 4=boss
+  qIdx:0,
+  lives:3,
+  maxLives:3,
+  coins:0,
+  xp:0,
+  score:0,
+  combo:0,
+  answered:false,
+  stageQuestions:[],
+  monsterIdx:0,
+  monsterHp:0,
+  monsterMaxHp:0,
+  bossHp:6,
+  bossMaxHp:6,
+  totalCorrect:0,
+  totalQ:0,
+};
+
+const DIFF_CONFIG = {
+  easy:   {lives:5, hintShow:true,  coinMult:1,   dmg:1},
+  hero:   {lives:3, hintShow:true,  coinMult:1.5, dmg:2},
+  legend: {lives:2, hintShow:false, coinMult:2,   dmg:3},
+};
+
+/* ============================================================
+   START SCREEN LOGIC
+   ============================================================ */
+let selectedAvatar = 0;
+let selectedDiff = 'easy';
+
+function selectAvatar(idx){
+  selectedAvatar = idx;
+  document.querySelectorAll('.avatar-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelector(`.avatar-btn[data-av="${idx}"]`).classList.add('selected');
+}
+function selectDiff(d){
+  selectedDiff = d;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelector(`.diff-btn[data-diff="${d}"]`).classList.add('selected');
+}
+
+function startGame(){
+  const name = document.getElementById('hero-name-input').value.trim() || 'Hero';
+  const cfg = DIFF_CONFIG[selectedDiff];
+
+  STATE = {
+    heroName: name,
+    avatarIdx: selectedAvatar,
+    diff: selectedDiff,
+    stage: 1,
+    qIdx: 0,
+    lives: cfg.lives,
+    maxLives: cfg.lives,
+    coins: 0,
+    xp: 0,
+    score: 0,
+    combo: 0,
+    answered: false,
+    stageQuestions: shuffle([...QUESTIONS_VOCAB]),
+    monsterIdx: 0,
+    monsterHp: 0,
+    monsterMaxHp: 0,
+    bossHp: 6,
+    bossMaxHp: 6,
+    totalCorrect: 0,
+    totalQ: 0,
+  };
+
+  showTransition(1, ()=>showGameScreen());
+}
+
+/* ============================================================
+   SCREEN MANAGEMENT
+   ============================================================ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+    s.style.display='none';
+  });
+  const el = document.getElementById(id);
+  el.style.display='flex';
+  el.classList.add('active');
+}
+
+const STAGE_INFO = {
+  1:{num:'1',icon:'📖',name:'Vocabulary',desc:'Learn the parts of mythical beasts!',label:'VOCABULARY',cls:'vocab'},
+  2:{num:'2',icon:'⚔️',name:'Comparatives',desc:'Compare the power of monsters!',label:'COMPARATIVES',cls:'comp'},
+  3:{num:'3',icon:'⭐',name:'Superlatives',desc:'Find the ultimate champion!',label:'SUPERLATIVES',cls:'sup'},
+  4:{num:'👑',icon:'💀',name:'HYDRA BOSS',desc:'Final battle — use all your skills!',label:'BOSS BATTLE',cls:'boss'},
+};
+
+function showTransition(stage, cb){
+  const info = STAGE_INFO[stage];
+  document.getElementById('trans-num').textContent = info.num;
+  document.getElementById('trans-icon').textContent = info.icon;
+  document.getElementById('trans-name').textContent = info.name;
+  document.getElementById('trans-desc').textContent = info.desc;
+
+  const el = document.getElementById('screen-transition');
+  el.style.display='flex';
+  el.classList.add('active');
+
+  sfxLevelUp();
+  spawnConfetti(20);
+
+  setTimeout(()=>{
+    el.style.display='none';
+    el.classList.remove('active');
+    cb && cb();
+  }, 2200);
+}
+
+/* ============================================================
+   GAME SCREEN
+   ============================================================ */
+function showGameScreen(){
+  showScreen('screen-game');
+  setupStage();
+}
+
+function setupStage(){
+  const cfg = DIFF_CONFIG[STATE.diff];
+
+  // Build question list for this stage
+  if(STATE.stage===1) STATE.stageQuestions = shuffle([...QUESTIONS_VOCAB]);
+  else if(STATE.stage===2) STATE.stageQuestions = shuffle([...QUESTIONS_COMP]);
+  else if(STATE.stage===3) STATE.stageQuestions = shuffle([...QUESTIONS_SUP]);
+  else if(STATE.stage===4) STATE.stageQuestions = shuffle([...QUESTIONS_BOSS]);
+
+  STATE.qIdx = 0;
+  STATE.answered = false;
+
+  // Stage label
+  const info = STAGE_INFO[STATE.stage];
+  const sl = document.getElementById('stage-label');
+  sl.textContent = info.label;
+  sl.className = 'stage-label '+info.cls;
+  const pf = document.getElementById('prog-fill');
+  pf.className = 'prog-fill '+info.cls;
+
+  // Monster
+  if(STATE.stage < 4){
+    STATE.monsterIdx = STATE.stage - 1;
+    const m = MONSTERS[STATE.monsterIdx];
+    STATE.monsterHp = m.hp;
+    STATE.monsterMaxHp = m.hp;
+    document.getElementById('monster-emoji').textContent = m.emoji;
+    document.getElementById('monster-name').textContent = m.name;
+    document.getElementById('monster-hp-wrap').innerHTML = `<div class="monster-hp-fill" id="monster-hp-fill" style="width:100%"></div>`;
+    document.getElementById('monster-hp-text').textContent = `HP: ${m.hp}/${m.hp}`;
+    document.getElementById('hydra-heads').style.display='none';
+  } else {
+    // Boss
+    STATE.bossHp = 6;
+    STATE.bossMaxHp = 6;
+    document.getElementById('monster-emoji').textContent = '🐲';
+    document.getElementById('monster-name').textContent = 'HYDRA BOSS';
+    document.getElementById('monster-hp-wrap').innerHTML = `<div class="boss-hp-wrap" style="width:100%"><div class="boss-hp-fill" id="boss-hp-fill" style="width:100%"></div></div>`;
+    document.getElementById('monster-hp-text').textContent = `Boss HP: 6/6`;
+    // Hydra heads
+    const hh = document.getElementById('hydra-heads');
+    hh.style.display='flex';
+    for(let i=0;i<3;i++){
+      const h=document.getElementById('hh'+i);
+      h.classList.remove('dead');
+    }
+  }
+
+  updateHUD();
+  renderQuestion();
+}
+
+function updateHUD(){
+  document.getElementById('hud-avatar').textContent = AVATARS[STATE.avatarIdx];
+  document.getElementById('hud-name').textContent = STATE.heroName;
+  document.getElementById('coins-display').textContent = '🪙 '+STATE.coins;
+  document.getElementById('xp-fill').style.width = Math.min(STATE.xp,100)+'%';
+
+  // Lives
+  const lr = document.getElementById('lives-row');
+  lr.innerHTML='';
+  for(let i=0;i<STATE.maxLives;i++){
+    const sp=document.createElement('span');
+    sp.className='life'+(i>=STATE.lives?' lost':'');
+    sp.textContent='❤️';
+    lr.appendChild(sp);
+  }
+}
+
+function renderQuestion(){
+  if(STATE.qIdx >= STATE.stageQuestions.length){
+    advanceStage();
+    return;
+  }
+
+  STATE.answered = false;
+  const q = STATE.stageQuestions[STATE.qIdx];
+  const total = STATE.stageQuestions.length;
+
+  // Progress
+  document.getElementById('prog-fill').style.width = (STATE.qIdx/total*100)+'%';
+  document.getElementById('prog-text').textContent = STATE.qIdx+'/'+total;
+
+  // Question text
+  document.getElementById('q-text').textContent = q.q;
+  const hint = document.getElementById('q-hint');
+  if(DIFF_CONFIG[STATE.diff].hintShow && q.hint){
+    hint.textContent = '💡 ' + q.hint;
+  } else {
+    hint.textContent = '';
+  }
+
+  // q-card animation
+  const qc = document.getElementById('q-card');
+  qc.style.animation='none';qc.offsetHeight;qc.style.animation='slideUp .3s ease';
+
+  // Answer area
+  const aa = document.getElementById('answer-area');
+  aa.innerHTML='';
+
+  if(STATE.stage===1){
+    // Vocab — show monster + part buttons
+    const shuffledParts = shuffle([...q.parts]);
+    const grid = document.createElement('div');
+    grid.className='vocab-parts-grid';
+    shuffledParts.forEach(part=>{
+      const btn=document.createElement('button');
+      btn.className='part-btn';
+      btn.textContent=part;
+      btn.onclick=()=>handleVocabAnswer(part, q.answer, btn, shuffledParts, grid);
+      grid.appendChild(btn);
+    });
+    aa.appendChild(grid);
+  } else {
+    // MC options
+    const opts = STATE.stage===3 ? q.opts : (STATE.stage===4 ? q.opts : q.opts);
+    const shuffled = shuffle([...opts]);
+    const grid=document.createElement('div');
+    grid.className='opts-grid';
+    shuffled.forEach(opt=>{
+      const btn=document.createElement('button');
+      btn.className='opt-btn';
+      btn.textContent=opt;
+      btn.onclick=()=>handleMCAnswer(opt, q.answer, btn, shuffled, grid, q);
+      grid.appendChild(btn);
+    });
+    aa.appendChild(grid);
+  }
+
+  // Reset feedback + next
+  const fb=document.getElementById('feedback');
+  fb.className='feedback';fb.textContent='';
+  const nxt=document.getElementById('btn-next');
+  nxt.className='btn-next';
+
+  // Combo
+  updateCombo();
+}
+
+function handleVocabAnswer(chosen, correct, btn, parts, grid){
+  if(STATE.answered) return;
+  STATE.answered=true;
+  STATE.totalQ++;
+
+  const allBtns = grid.querySelectorAll('.part-btn');
+  allBtns.forEach(b=>b.disabled=true);
+
+  if(chosen===correct){
+    btn.classList.add('correct-part');
+    onCorrect();
+  } else {
+    btn.classList.add('wrong-part');
+    // Show correct
+    allBtns.forEach(b=>{if(b.textContent===correct) b.classList.add('correct-part');});
+    onWrong(correct);
+  }
+}
+
+function handleMCAnswer(chosen, correct, btn, opts, grid, q){
+  if(STATE.answered) return;
+  STATE.answered=true;
+  STATE.totalQ++;
+
+  const allBtns = grid.querySelectorAll('.opt-btn');
+  allBtns.forEach(b=>b.disabled=true);
+
+  if(chosen===correct){
+    btn.classList.add('correct');
+    onCorrect(q.explain);
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b=>{if(b.textContent===correct) b.classList.add('correct');});
+    onWrong(correct, q.explain);
+  }
+}
+
+const CORRECT_MSGS = ['Correct! ⚔️','EPIC! 🔥','Amazing! ✨','Awesome! 🌟','Perfect! 💫','Incredible! 🎯'];
+const WRONG_MSGS   = ['Try again next time! 💪','Not quite! Keep going! 🛡️','Almost! You got this! ⚡','Close! Don\'t give up! 🌟'];
+
+function onCorrect(explain){
+  STATE.totalCorrect++;
+  STATE.combo++;
+  STATE.coins += Math.floor(10 * DIFF_CONFIG[STATE.diff].coinMult * (1 + STATE.combo*0.2));
+  STATE.xp = Math.min(STATE.xp + 8, 100);
+  STATE.score++;
+
+  sfxCorrect();
+
+  const msg = CORRECT_MSGS[Math.floor(Math.random()*CORRECT_MSGS.length)];
+  const fb = document.getElementById('feedback');
+  fb.className='feedback show ok';
+  fb.textContent = msg + (explain ? ' — '+explain : '');
+
+  // Hit monster
+  hitMonster();
+
+  document.getElementById('btn-next').className='btn-next show';
+  updateHUD();
+  updateCombo();
+  spawnConfetti(12);
+}
+
+function onWrong(correct, explain){
+  STATE.combo=0;
+  STATE.lives--;
+
+  sfxWrong();
+
+  const msg = WRONG_MSGS[Math.floor(Math.random()*WRONG_MSGS.length)];
+  const fb=document.getElementById('feedback');
+  fb.className='feedback show fail';
+  fb.textContent = msg + (explain ? ` — Correct answer: ${correct}` : ` — The answer was: ${correct}`);
+
+  // Monster attacks player
+  const arena=document.getElementById('arena');
+  arena.classList.add('hit-player');
+  setTimeout(()=>arena.classList.remove('hit-player'),500);
+
+  document.getElementById('btn-next').className='btn-next show';
+  updateHUD();
+  updateCombo();
+
+  if(STATE.lives<=0){
+    document.getElementById('btn-next').textContent='See Results →';
+  }
+}
+
+function hitMonster(){
+  const arena=document.getElementById('arena');
+  arena.classList.add('hit-monster');
+  setTimeout(()=>arena.classList.remove('hit-monster'),500);
+
+  // Floating damage
+  const dmg=document.createElement('div');
+  dmg.className='dmg-float';
+  dmg.textContent=`-1 ⚔️`;
+  dmg.style.color='#2ecc71';
+  dmg.style.left=(40+Math.random()*20)+'%';
+  dmg.style.top='30%';
+  arena.appendChild(dmg);
+  setTimeout(()=>dmg.remove(),900);
+
+  if(STATE.stage<4){
+    STATE.monsterHp = Math.max(0, STATE.monsterHp-1);
+    const pct=(STATE.monsterHp/STATE.monsterMaxHp)*100;
+    const fill=document.getElementById('monster-hp-fill');
+    if(fill) fill.style.width=pct+'%';
+    document.getElementById('monster-hp-text').textContent=`HP: ${STATE.monsterHp}/${STATE.monsterMaxHp}`;
+  } else {
+    STATE.bossHp = Math.max(0, STATE.bossHp-1);
+    const pct=(STATE.bossHp/STATE.bossMaxHp)*100;
+    const fill=document.getElementById('boss-hp-fill');
+    if(fill) fill.style.width=pct+'%';
+    document.getElementById('monster-hp-text').textContent=`Boss HP: ${STATE.bossHp}/${STATE.bossMaxHp}`;
+    // Update hydra heads
+    const dead = 3 - Math.ceil((STATE.bossHp/STATE.bossMaxHp)*3);
+    for(let i=0;i<3;i++){
+      document.getElementById('hh'+i).classList.toggle('dead', i < dead);
+    }
+  }
+}
+
+function updateCombo(){
+  const cb=document.getElementById('combo-badge');
+  if(STATE.combo>=2){
+    cb.className='combo-badge show';
+    cb.textContent=`🔥 x${STATE.combo} Combo!`;
+  } else {
+    cb.className='combo-badge';
+  }
+}
+
+function nextQuestion(){
+  if(STATE.lives<=0){
+    showResult(false);
+    return;
+  }
+  STATE.qIdx++;
+  renderQuestion();
+}
+
+function advanceStage(){
+  if(STATE.lives<=0){
+    showResult(false);
+    return;
+  }
+  STATE.stage++;
+  if(STATE.stage>4){
+    showResult(true);
+    return;
+  }
+  showTransition(STATE.stage, ()=>setupStage());
+}
+
+/* ============================================================
+   RESULT SCREEN
+   ============================================================ */
+function showResult(won){
+  showScreen('screen-result');
+  const inner=document.getElementById('result-inner');
+
+  if(won){
+    sfxVictory();
+    spawnConfetti(80);
+    inner.innerHTML=`
+      <div class="certificate">
+        <span class="cert-trophy">🏆</span>
+        <div class="cert-title">MONSTER MASTER CERTIFICATE</div>
+        <div class="cert-name">${escHtml(STATE.heroName)}</div>
+        <div class="cert-subtitle">has defeated all monsters and completed the<br><strong>English Quest!</strong> ⚔️🐉✨</div>
+        <div class="cert-stats">
+          <div class="cert-stat">
+            <span class="cert-stat-num">${STATE.coins}</span>
+            <div class="cert-stat-label">🪙 Coins</div>
+          </div>
+          <div class="cert-stat">
+            <span class="cert-stat-num">${STATE.totalCorrect}</span>
+            <div class="cert-stat-label">✅ Correct</div>
+          </div>
+          <div class="cert-stat">
+            <span class="cert-stat-num">${STATE.totalQ>0?Math.round(STATE.totalCorrect/STATE.totalQ*100):0}%</span>
+            <div class="cert-stat-label">🎯 Accuracy</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:16px;">
+          Difficulty: <strong style="color:var(--accent)">${STATE.diff.toUpperCase()}</strong> · 
+          Avatar: ${AVATARS[STATE.avatarIdx]}
+        </div>
+        <button class="btn-replay" onclick="location.reload()">🔄 Play Again</button>
+      </div>`;
+  } else {
+    inner.innerHTML=`
+      <div class="defeat-card">
+        <div style="font-size:64px">💀</div>
+        <div class="defeat-title">You Were Defeated!</div>
+        <div style="color:var(--muted);font-size:14px;margin-bottom:20px;">
+          The monsters were too strong this time, ${escHtml(STATE.heroName)}...<br>But every hero fails before they rise! 💪
+        </div>
+        <div class="cert-stats">
+          <div class="cert-stat">
+            <span class="cert-stat-num">${STATE.coins}</span>
+            <div class="cert-stat-label">🪙 Coins</div>
+          </div>
+          <div class="cert-stat">
+            <span class="cert-stat-num">${STATE.totalCorrect}/${STATE.totalQ}</span>
+            <div class="cert-stat-label">✅ Correct</div>
+          </div>
+        </div>
+        <button class="btn-replay" onclick="location.reload()">🔄 Try Again!</button>
+      </div>`;
+  }
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function shuffle(arr){
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function spawnConfetti(count){
+  const colors=['#ff4e00','#ffd600','#00c9a7','#a855f7','#ff6b9d','#42a5f5','#2ecc71'];
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDuration=(1.2+Math.random()*2)+'s';
+    el.style.animationDelay=Math.random()*0.6+'s';
+    el.style.width=el.style.height=(6+Math.random()*10)+'px';
+    el.style.borderRadius=Math.random()>.5?'50%':'2px';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3500);
+  }
+}
+</script>
+</body>
+</html>
